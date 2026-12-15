@@ -1,0 +1,382 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#E7F2F7">
+    <meta name="description" content="Dos personas. Un mismo compromiso.">
+    <title>DUAL</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+</head>
+<body>
+
+    <main class="app-shell">
+
+        <!-- MARCA -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">D</div>
+                <div>
+                    <h1>dual<span>.</span></h1>
+                    <p>DOS PERSONAS Â· UN MISMO COMPROMISO</p>
+                </div>
+            </div>
+            <button id="logoutButton" class="logout-button hidden">
+                Salir
+            </button>
+        </header>
+
+        <!-- ACCESO -->
+        <section class="auth-container" id="authCard">
+            <div class="auth-intro">
+                <p class="eyebrow">BIENVENIDO</p>
+                <h2 id="formTitle">Entra en DUAL</h2>
+                <p id="formDescription">
+                    ContinÃºa construyendo tus hÃ¡bitos.
+                </p>
+            </div>
+
+            <form id="authForm">
+                <div id="nameGroup" class="field hidden">
+                    <label for="name">Tu nombre</label>
+                    <input id="name" type="text"
+                           placeholder="CÃ³mo te llamas"
+                           autocomplete="name">
+                </div>
+
+                <div class="field">
+                    <label for="email">Correo electrÃ³nico</label>
+                    <input id="email" type="email"
+                           placeholder="nombre@correo.com"
+                           autocomplete="email" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">ContraseÃ±a</label>
+                    <input id="password" type="password"
+                           placeholder="MÃ­nimo 6 caracteres"
+                           autocomplete="current-password"
+                           minlength="6" required>
+                </div>
+
+                <p id="errorMessage" class="message error hidden"></p>
+                <p id="successMessage" class="message success hidden"></p>
+
+                <button type="submit" id="submitButton" class="primary-button">
+                    Entrar
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                <span id="switchText">Â¿TodavÃ­a no tienes cuenta?</span>
+                <button type="button" class="text-button" id="switchMode">
+                    Crear cuenta
+                </button>
+            </div>
+        </section>
+
+        <!-- APLICACIÃ“N -->
+        <section id="userPanel" class="dashboard hidden">
+
+            <div class="welcome-row">
+                <div>
+                    <p class="eyebrow" id="todayLabel">TU COMPROMISO DIARIO</p>
+                    <h2>Hola, <span id="userName"></span>.</h2>
+                    <p class="subheading">Un dÃ­a mÃ¡s. Un paso mÃ¡s.</p>
+                </div>
+                <div class="date-chip" id="dateLabel">HOY</div>
+            </div>
+
+            <!-- PROGRESO DIARIO -->
+            <section class="progress-card">
+                <div class="progress-copy">
+                    <div>
+                        <p class="eyebrow">PROGRESO DE HOY</p>
+                        <h3 id="dailyProgressText">0 de 6 hÃ¡bitos</h3>
+                    </div>
+                    <strong id="dailyProgressPercent">0%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="dailyProgressBar"></div>
+                </div>
+                <p class="progress-caption">
+                    La constancia se construye un dÃ­a a la vez.
+                </p>
+            </section>
+
+            <!-- HÃBITOS -->
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">TU RUTINA</p>
+                    <h3>HÃ¡bitos de hoy</h3>
+                </div>
+                <span class="section-note">DIARIO</span>
+            </div>
+
+            <div class="habit-list" id="habitList">
+
+                <article class="habit-card" data-habit="reading">
+                    <div class="habit-icon">ðŸ“–</div>
+                    <div class="habit-info">
+                        <h4>Lectura</h4>
+                        <p>30 minutos Â· Acumulables</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status" id="readingStatus">0 / 30 min</span>
+                        <button class="habit-button timer-button"
+                                data-action="reading">Iniciar</button>
+                    </div>
+                </article>
+
+                <article class="habit-card" data-habit="spiritual">
+                    <div class="habit-icon">â˜€</div>
+                    <div class="habit-info">
+                        <h4>Rutina espiritual</h4>
+                        <p>4 prÃ¡cticas Â· Objetivo 20 min</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status" id="spiritualStatus">0 / 4</span>
+                        <button class="habit-button detail-button"
+                                data-action="spiritual">Ver rutina</button>
+                    </div>
+                </article>
+
+                <article class="habit-card" data-habit="typing">
+                    <div class="habit-icon">âŒ¨</div>
+                    <div class="habit-info">
+                        <h4>EduClub Typewriter</h4>
+                        <p>10 minutos Â· Acumulables</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status" id="typingStatus">0 / 10 min</span>
+                        <button class="habit-button timer-button"
+                                data-action="typing">Iniciar</button>
+                    </div>
+                </article>
+
+                <article class="habit-card" data-habit="deadHang">
+                    <div class="habit-icon">â†Ÿ</div>
+                    <div class="habit-info">
+                        <h4>Dead hang</h4>
+                        <p>5 minutos Â· Una sola sesiÃ³n</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status" id="deadHangStatus">0 / 5 min</span>
+                        <button class="habit-button timer-button"
+                                data-action="deadHang">Iniciar</button>
+                    </div>
+                </article>
+
+                <article class="habit-card" data-habit="stretch">
+                    <div class="habit-icon">â†—</div>
+                    <div class="habit-info">
+                        <h4>Estiramientos</h4>
+                        <p>Rutina diaria</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status">Diario</span>
+                        <button class="habit-button toggle-button"
+                                data-action="stretch">Completar</button>
+                    </div>
+                </article>
+
+                <article class="habit-card" data-habit="skincare">
+                    <div class="habit-icon">âœ§</div>
+                    <div class="habit-info">
+                        <h4>Cuidado de la piel</h4>
+                        <p>Rutina diaria</p>
+                    </div>
+                    <div class="habit-action">
+                        <span class="habit-status">Diario</span>
+                        <button class="habit-button toggle-button"
+                                data-action="skincare">Completar</button>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- RUTINA ESPIRITUAL -->
+            <section id="spiritualPanel" class="detail-panel hidden">
+                <div class="detail-header">
+                    <div>
+                        <p class="eyebrow">RUTINA ESPIRITUAL</p>
+                        <h3>Dedica un momento</h3>
+                    </div>
+                    <button class="close-detail" data-close="spiritualPanel">
+                        âœ•
+                    </button>
+                </div>
+                <div class="spiritual-checks">
+                    <label><input type="checkbox" data-spiritual="devotional"> Devocional</label>
+                    <label><input type="checkbox" data-spiritual="meditation"> MeditaciÃ³n</label>
+                    <label><input type="checkbox" data-spiritual="journal"> Diario personal</label>
+                    <label><input type="checkbox" data-spiritual="gratitude"> Gratitud</label>
+                </div>
+                <p class="detail-hint">
+                    Objetivo orientativo: 20 minutos. Completa las cuatro prÃ¡cticas.
+                </p>
+            </section>
+
+            <!-- PROGRESO SEMANAL -->
+            <section class="weekly-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CONSTANCIA</p>
+                        <h3>Esta semana</h3>
+                    </div>
+                    <span class="section-note">OBJETIVO: 3</span>
+                </div>
+
+                <div class="weekly-grid">
+                    <article class="weekly-card">
+                        <div class="weekly-icon">âœ¦</div>
+                        <p>Fuerza</p>
+                        <strong id="strengthCount">0 <small>/ 3</small></strong>
+                        <div class="mini-track">
+                            <div id="strengthBar"></div>
+                        </div>
+                    </article>
+
+                    <article class="weekly-card">
+                        <div class="weekly-icon">âŒ</div>
+                        <p>Cardio</p>
+                        <strong id="cardioCount">0 <small>/ 3</small></strong>
+                        <div class="mini-track">
+                            <div id="cardioBar"></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ENTRENAMIENTO -->
+            <section class="training-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">MOVIMIENTO</p>
+                        <h3>Entrenamiento</h3>
+                    </div>
+                </div>
+                <div class="training-actions">
+                    <button class="training-button" data-training="strength">
+                        <span>âœ¦</span>
+                        <strong>Fuerza</strong>
+                        <small>Registrar sesiÃ³n</small>
+                    </button>
+                    <button class="training-button" data-training="cardio">
+                        <span>âŒ</span>
+                        <strong>Cardio</strong>
+                        <small>Registrar sesiÃ³n</small>
+                    </button>
+                </div>
+            </section>
+
+            <!-- HISTORIAL Y ESTADÃSTICAS -->
+            <section class="history-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CONSTANCIA EN EL TIEMPO</p>
+                        <h3>Historial y estadÃ­sticas</h3>
+                    </div>
+                </div>
+
+                <div class="history-switch" role="group" aria-label="Historial de usuario">
+                    <button type="button" data-history-user="me" class="active">Mi historial</button>
+                    <button type="button" data-history-user="brother">Mi hermano</button>
+                </div>
+
+                <div class="history-stats-grid">
+                    <article class="history-stat-card">
+                        <span>Este mes</span>
+                        <strong id="historyMonthPercent">0%</strong>
+                        <small id="historyMonthDays">0 / 0</small>
+                    </article>
+                    <article class="history-stat-card">
+                        <span>Racha completa</span>
+                        <strong id="historyStreak">0 dÃ­as</strong>
+                        <small>6 de 6 hÃ¡bitos diarios</small>
+                    </article>
+                    <article class="history-stat-card">
+                        <span>Lectura</span>
+                        <strong id="historyReadingMinutes">0 min</strong>
+                        <small>Este mes</small>
+                    </article>
+                    <article class="history-stat-card">
+                        <span>Typewriter</span>
+                        <strong id="historyTypingMinutes">0 min</strong>
+                        <small>Este mes</small>
+                    </article>
+                    <article class="history-stat-card">
+                        <span>Entrenamientos</span>
+                        <strong id="historyTrainingCount">0</strong>
+                        <small>Sesiones este mes</small>
+                    </article>
+                </div>
+
+                <div class="history-calendar-card">
+                    <div class="history-calendar-header">
+                        <button type="button" id="historyPreviousMonth" aria-label="Mes anterior">â€¹</button>
+                        <h4 id="historyMonthLabel">Mes</h4>
+                        <button type="button" id="historyNextMonth" aria-label="Mes siguiente">â€º</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                    </div>
+                    <div class="history-calendar" id="historyCalendar"></div>
+                    <p class="calendar-legend"><span></span> DÃ­a con progreso Â· El 100% indica los seis hÃ¡bitos completados</p>
+                </div>
+
+                <div class="history-detail-card">
+                    <div class="history-detail-heading">
+                        <div>
+                            <p class="eyebrow">DETALLE DEL DÃA</p>
+                            <h4 id="historySelectedDate">Hoy</h4>
+                        </div>
+                        <strong id="historySelectedProgress">0 de 6 hÃ¡bitos completados</strong>
+                    </div>
+                    <ul class="history-day-list" id="historyDayHabits"></ul>
+                    <p class="history-training-line" id="historyDayTraining">Fuerza: 0 Â· Cardio: 0</p>
+                </div>
+
+                <div class="history-week-card">
+                    <div>
+                        <p class="eyebrow">SEMANA DEL DÃA SELECCIONADO</p>
+                        <h4>Resumen semanal</h4>
+                    </div>
+                    <strong id="historyWeekPercent">0%</strong>
+                    <p id="historyWeekTraining">Fuerza 0/3 Â· Cardio 0/3</p>
+                </div>
+            </section>
+
+            <!-- VISTA DEL HERMANO -->
+            <section class="brother-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">COMPROMISO COMPARTIDO</p>
+                        <h3>TambiÃ©n en equipo</h3>
+                    </div>
+                </div>
+                <div class="brother-card" id="brotherCard">
+                    <div class="brother-avatar" id="brotherAvatar">D</div>
+                    <div>
+                        <h4 id="brotherName">Tu compaÃ±ero</h4>
+                        <p id="brotherProgress">Su progreso aparecerÃ¡ aquÃ­.</p>
+                    </div>
+                    <span class="live-dot"></span>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                DUAL Â· CONSTANCIA COMPARTIDA
+            </footer>
+        </section>
+
+    </main>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+
+

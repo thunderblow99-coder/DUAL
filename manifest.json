@@ -1,0 +1,21 @@
+﻿{
+  "id": "./",
+  "name": "DUAL",
+  "short_name": "DUAL",
+  "description": "Dos personas. Un mismo compromiso.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E7F2F7",
+  "theme_color": "#E7F2F7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
