@@ -19,7 +19,7 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// CONFIGURACIÃ“N
+// CONFIGURACIÓN
 const GROUP_ID = "dual-private";
 const APP_START_DATE = "2026-12-15";
 
@@ -152,11 +152,11 @@ function clearMessages() {
 function friendlyError(error) {
     const errors = {
         "auth/email-already-in-use": "Este correo ya tiene una cuenta.",
-        "auth/invalid-email": "El correo no es vÃ¡lido.",
-        "auth/weak-password": "La contraseÃ±a debe tener al menos 6 caracteres.",
-        "auth/invalid-credential": "Correo o contraseÃ±a incorrectos.",
-        "auth/too-many-requests": "Demasiados intentos. Prueba mÃ¡s tarde.",
-        "auth/network-request-failed": "Error de conexiÃ³n.",
+        "auth/invalid-email": "El correo no es válido.",
+        "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+        "auth/invalid-credential": "Correo o contraseña incorrectos.",
+        "auth/too-many-requests": "Demasiados intentos. Prueba más tarde.",
+        "auth/network-request-failed": "Error de conexión.",
         "permission-denied": "Firebase ha rechazado el acceso. Revisa las reglas."
     };
 
@@ -175,19 +175,19 @@ switchMode.addEventListener("click", () => {
         : "Entra en DUAL";
 
     formDescription.textContent = isRegistering
-        ? "Empieza a construir tus hÃ¡bitos."
-        : "ContinÃºa construyendo tus hÃ¡bitos.";
+        ? "Empieza a construir tus hábitos."
+        : "Continúa construyendo tus hábitos.";
 
     submitButton.textContent = isRegistering
         ? "Crear cuenta"
         : "Entrar";
 
     switchText.textContent = isRegistering
-        ? "Â¿Ya tienes una cuenta?"
-        : "Â¿TodavÃ­a no tienes cuenta?";
+        ? "¿Ya tienes una cuenta?"
+        : "¿Todavía no tienes cuenta?";
 
     switchMode.textContent = isRegistering
-        ? "Iniciar sesiÃ³n"
+        ? "Iniciar sesión"
         : "Crear cuenta";
 
     nameInput.required = isRegistering;
@@ -226,7 +226,7 @@ async function ensureUserProfile(user, requestedName = null) {
 // COMPROBAR GRUPO
 async function verifyGroupAccess(user) {
     if (!AUTHORIZED_USERS.includes(user.uid)) {
-        throw new Error("Esta cuenta no estÃ¡ autorizada para utilizar DUAL.");
+        throw new Error("Esta cuenta no está autorizada para utilizar DUAL.");
     }
 
     const groupRef = doc(db, "groups", GROUP_ID);
@@ -243,7 +243,7 @@ async function verifyGroupAccess(user) {
     }
 }
 
-// MOSTRAR APLICACIÃ“N
+// MOSTRAR APLICACIÓN
 function showUser(profile) {
     userName.textContent = profile.name || "Usuario";
 
@@ -283,13 +283,13 @@ function listenToHabits() {
             updateDashboard();
         },
         error => {
-            console.error("Error escuchando hÃ¡bitos:", error);
-            showMessage(errorMessage, "No se pudieron cargar los hÃ¡bitos.");
+            console.error("Error escuchando hábitos:", error);
+            showMessage(errorMessage, "No se pudieron cargar los hábitos.");
         }
     );
 }
 
-// GUARDAR UN HÃBITO DIARIO
+// GUARDAR UN HÁBITO DIARIO
 async function saveDailyHabit(habit, data = {}) {
     if (!currentUser) return;
 
@@ -315,7 +315,7 @@ async function saveDailyHabit(habit, data = {}) {
     }, { merge: true });
 }
 
-// ALTERNAR HÃBITO SENCILLO
+// ALTERNAR HÁBITO SENCILLO
 async function toggleDailyHabit(habit) {
     if (!currentUser) return;
 
@@ -507,7 +507,7 @@ async function completeTimerHabit(habit) {
         });
     } catch (error) {
         console.error(`No se pudo completar ${habit}:`, error);
-        alert("No se pudo guardar el temporizador. Comprueba tu conexiÃ³n.");
+        alert("No se pudo guardar el temporizador. Comprueba tu conexión.");
     } finally {
         timerWritesInProgress.delete(habit);
         updateTimerUI();
@@ -527,7 +527,7 @@ async function handleTimerButton(habit) {
     try {
         if (habit === "deadHang") {
             if (deadHangTimer.startedAtMs !== null) {
-                // Dead hang no admite pausas: interrumpir reinicia la sesiÃ³n.
+                // Dead hang no admite pausas: interrumpir reinicia la sesión.
                 deadHangTimer = {
                     elapsedSeconds: 0,
                     startedAtMs: null
@@ -562,7 +562,7 @@ async function handleTimerButton(habit) {
         }
     } catch (error) {
         console.error(`Error en el temporizador ${habit}:`, error);
-        alert("No se pudo actualizar el temporizador. Comprueba tu conexiÃ³n.");
+        alert("No se pudo actualizar el temporizador. Comprueba tu conexión.");
     } finally {
         timerWritesInProgress.delete(habit);
         updateTimerUI();
@@ -596,14 +596,14 @@ function updateTimerUI() {
             : typeof record?.startedAtMs === "number";
 
         status.textContent = completed
-            ? `Completado Â· ${formatDuration(config.targetSeconds)}`
+            ? `Completado · ${formatDuration(config.targetSeconds)}`
             : `${formatDuration(elapsedSeconds)} / ${formatDuration(config.targetSeconds)}`;
 
         button.disabled = completed || timerWritesInProgress.has(habit);
         button.classList.toggle("is-running", isRunning);
 
         if (completed) {
-            button.textContent = "Completado âœ“";
+            button.textContent = "Completado ✓";
         } else if (isDeadHang && isRunning) {
             button.textContent = "Cancelar";
         } else if (isRunning) {
@@ -632,7 +632,7 @@ function startTimerTicker() {
     timerInterval = setInterval(updateTimerUI, 1000);
 }
 
-// HISTORIAL Y ESTADÃSTICAS
+// HISTORIAL Y ESTADÍSTICAS
 function dateFromKey(key) {
     const [year, month, day] = key.split("-").map(Number);
     return new Date(year, month - 1, day);
@@ -687,8 +687,8 @@ function getFullDayStreak(uid) {
     const today = dateFromKey(localDateKey());
     let cursor = new Date(today);
 
-    // El dÃ­a actual todavÃ­a puede completarse; la racha se mide hasta ayer
-    // mientras hoy no se hayan completado los seis hÃ¡bitos.
+    // El día actual todavía puede completarse; la racha se mide hasta ayer
+    // mientras hoy no se hayan completado los seis hábitos.
     if (getDailyCount(uid, localDateKey(cursor)) < DAILY_HABITS.length) {
         cursor.setDate(cursor.getDate() - 1);
     }
@@ -751,7 +751,7 @@ function renderHistory() {
 
     document.getElementById("historyMonthPercent").textContent = `${monthPercent}%`;
     document.getElementById("historyMonthDays").textContent = `${monthCompleted} / ${monthPossible}`;
-    document.getElementById("historyStreak").textContent = `${getFullDayStreak(uid)} dÃ­as`;
+    document.getElementById("historyStreak").textContent = `${getFullDayStreak(uid)} días`;
     document.getElementById("historyReadingMinutes").textContent =
         `${getTimerMinutes(uid, monthDateKeys, "reading")} min`;
     document.getElementById("historyTypingMinutes").textContent =
@@ -818,7 +818,7 @@ function renderSelectedHistoryDay(uid) {
         });
 
     document.getElementById("historySelectedProgress").textContent =
-        isFuture ? "DÃ­a futuro" : `${count} de 6 hÃ¡bitos completados`;
+        isFuture ? "Día futuro" : `${count} de 6 hábitos completados`;
 
     dailyList.innerHTML = "";
 
@@ -831,17 +831,17 @@ function renderSelectedHistoryDay(uid) {
 
         if (habit === "spiritual" && record?.checks) {
             const checks = SPIRITUAL_ITEMS.filter(item => record.checks[item] === true).length;
-            extra = ` Â· ${checks}/4 prÃ¡cticas`;
+            extra = ` · ${checks}/4 prácticas`;
         }
 
         if ((habit === "reading" || habit === "typing" || habit === "deadHang") && record) {
             const seconds = Number(record.elapsedSeconds) || 0;
-            if (seconds > 0) extra = ` Â· ${Math.floor(seconds / 60)} min`;
+            if (seconds > 0) extra = ` · ${Math.floor(seconds / 60)} min`;
         }
 
         const item = document.createElement("li");
         item.className = isComplete ? "history-done" : "history-pending";
-        item.innerHTML = `<span>${HABIT_LABELS[habit]}${extra}</span><strong>${isComplete ? "âœ“" : "â€”"}</strong>`;
+        item.innerHTML = `<span>${HABIT_LABELS[habit]}${extra}</span><strong>${isComplete ? "✓" : "—"}</strong>`;
         dailyList.appendChild(item);
     });
 
@@ -852,7 +852,7 @@ function renderSelectedHistoryDay(uid) {
     const cardio = training.filter(record => record.type === "cardio").length;
 
     document.getElementById("historyDayTraining").textContent =
-        `Fuerza: ${strength} Â· Cardio: ${cardio}`;
+        `Fuerza: ${strength} · Cardio: ${cardio}`;
 
     const monday = dateFromKey(getMonday(date));
     const weekKeys = Array.from({ length: 7 }, (_, index) => {
@@ -880,7 +880,7 @@ function renderSelectedHistoryDay(uid) {
 
     document.getElementById("historyWeekPercent").textContent = `${weekPercent}%`;
     document.getElementById("historyWeekTraining").textContent =
-        `Fuerza ${weekTraining.filter(record => record.type === "strength").length}/3 Â· Cardio ${weekTraining.filter(record => record.type === "cardio").length}/3`;
+        `Fuerza ${weekTraining.filter(record => record.type === "strength").length}/3 · Cardio ${weekTraining.filter(record => record.type === "cardio").length}/3`;
 }
 
 // ACTUALIZAR PANEL
@@ -905,7 +905,7 @@ function updateDashboard() {
     );
 
     document.getElementById("dailyProgressText").textContent =
-        `${completedCount} de ${DAILY_HABITS.length} hÃ¡bitos`;
+        `${completedCount} de ${DAILY_HABITS.length} hábitos`;
 
     document.getElementById("dailyProgressPercent").textContent =
         `${percent}%`;
@@ -913,7 +913,7 @@ function updateDashboard() {
     document.getElementById("dailyProgressBar").style.width =
         `${percent}%`;
 
-    // ESTADOS DE HÃBITOS
+    // ESTADOS DE HÁBITOS
     DAILY_HABITS.forEach(habit => {
         const card = document.querySelector(
             `.habit-card[data-habit="${habit}"]`
@@ -929,13 +929,13 @@ function updateDashboard() {
         const button = card.querySelector("button");
 
         if (habit === "stretch" || habit === "skincare") {
-            button.textContent = completed ? "Completado âœ“" : "Completar";
+            button.textContent = completed ? "Completado ✓" : "Completar";
         }
 
         if (habit === "spiritual") {
             const status = document.getElementById("spiritualStatus");
 
-            // Buscar tambiÃ©n registros incompletos
+            // Buscar también registros incompletos
             const spiritualRecord = habitRecords.find(item =>
                 item.ownerUid === currentUser.uid &&
                 item.date === today &&
@@ -1004,8 +1004,8 @@ function updateDashboard() {
         );
 
         button.querySelector("small").textContent = registered
-            ? "SesiÃ³n registrada âœ“"
-            : "Registrar sesiÃ³n";
+            ? "Sesión registrada ✓"
+            : "Registrar sesión";
     });
 
     // PROGRESO DEL HERMANO
@@ -1023,7 +1023,7 @@ function updateDashboard() {
     ).length;
 
     document.getElementById("brotherProgress").textContent =
-        `${brotherCount} de ${DAILY_HABITS.length} hÃ¡bitos completados hoy.`;
+        `${brotherCount} de ${DAILY_HABITS.length} hábitos completados hoy.`;
 
     renderHistory();
 }
@@ -1068,14 +1068,14 @@ document.getElementById("historyCalendar").addEventListener("click", event => {
     renderHistory();
 });
 
-// BOTONES DE HÃBITOS SENCILLOS
+// BOTONES DE HÁBITOS SENCILLOS
 document.querySelectorAll(".toggle-button").forEach(button => {
     button.addEventListener("click", async () => {
         try {
             await toggleDailyHabit(button.dataset.action);
         } catch (error) {
             console.error(error);
-            alert("No se pudo guardar el hÃ¡bito.");
+            alert("No se pudo guardar el hábito.");
         }
     });
 });
@@ -1129,7 +1129,7 @@ document.querySelectorAll(".timer-button").forEach(button => {
 
 startTimerTicker();
 
-// REGISTRO E INICIO DE SESIÃ“N
+// REGISTRO E INICIO DE SESIÓN
 authForm.addEventListener("submit", async event => {
     event.preventDefault();
 
@@ -1211,7 +1211,7 @@ authForm.addEventListener("submit", async event => {
     }
 });
 
-// OBSERVAR SESIÃ“N
+// OBSERVAR SESIÓN
 onAuthStateChanged(auth, async user => {
     if (creatingProfile || isSubmitting) return;
 
@@ -1255,12 +1255,12 @@ onAuthStateChanged(auth, async user => {
     }
 });
 
-// CERRAR SESIÃ“N
+// CERRAR SESIÓN
 logoutButton.addEventListener("click", async () => {
     try {
         await signOut(auth);
     } catch (error) {
-        console.error("Error cerrando sesiÃ³n:", error);
+        console.error("Error cerrando sesión:", error);
     }
 });
 
