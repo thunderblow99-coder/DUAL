@@ -1,4 +1,4 @@
-﻿
+
 import { auth, db } from "./firebase.js";
 
 import {
@@ -22,6 +22,7 @@ import {
 // CONFIGURACIÓN
 const GROUP_ID = "dual-private";
 const APP_START_DATE = "2026-12-15";
+const NEW_HABIT_START_DATE = "2026-12-18";
 
 const AUTHORIZED_USERS = [
     "hsZ0Ynf5ybQic4l7rfxahSUZBco1",
@@ -38,6 +39,7 @@ const DAILY_HABITS = [
     "spiritual",
     "typing",
     "deadHang",
+    "deadHangAccumulated",
     "stretch",
     "skincare"
 ];
@@ -52,7 +54,8 @@ const SPIRITUAL_ITEMS = [
 const TIMER_CONFIG = {
     reading: { targetSeconds: 30 * 60, accumulated: true },
     typing: { targetSeconds: 10 * 60, accumulated: true },
-    deadHang: { targetSeconds: 5 * 60, accumulated: false }
+    deadHang: { targetSeconds: 5 * 60, accumulated: false },
+    deadHangAccumulated: { targetSeconds: 1 * 60, accumulated: true }
 };
 
 // ELEMENTOS
@@ -101,7 +104,8 @@ const HABIT_LABELS = {
     reading: "Lectura",
     spiritual: "Rutina espiritual",
     typing: "EduClub Typewriter",
-    deadHang: "Dead hang",
+    deadHang: "Mirar en dirección al Sol",
+    deadHangAccumulated: "Dead hang",
     stretch: "Estiramientos",
     skincare: "Cuidado de la piel"
 };
@@ -572,7 +576,7 @@ async function handleTimerButton(habit) {
 function updateTimerUI() {
     if (!currentUser) return;
 
-    ["reading", "typing", "deadHang"].forEach(habit => {
+    ["reading", "typing", "deadHang", "deadHangAccumulated"].forEach(habit => {
         const config = TIMER_CONFIG[habit];
         const record = getMyTodayRecord(habit);
         const status = document.getElementById(`${habit}Status`);
@@ -649,6 +653,14 @@ function getHistoryUid() {
         : BROTHER_UIDS[currentUser.uid];
 }
 
+function getHabitsForDate(dateKey) {
+    if (dateKey < NEW_HABIT_START_DATE) {
+        return DAILY_HABITS.filter(habit => habit !== "deadHangAccumulated");
+    }
+
+    return DAILY_HABITS;
+}
+
 function getDailyCount(uid, dateKey) {
     const records = habitRecords.filter(record =>
         record.ownerUid === uid &&
@@ -657,7 +669,7 @@ function getDailyCount(uid, dateKey) {
         record.completed === true
     );
 
-    return DAILY_HABITS.filter(habit =>
+    return getHabitsForDate(dateKey).filter(habit =>
         records.some(record => record.habit === habit)
     ).length;
 }
@@ -688,14 +700,14 @@ function getFullDayStreak(uid) {
     let cursor = new Date(today);
 
     // El día actual todavía puede completarse; la racha se mide hasta ayer
-    // mientras hoy no se hayan completado los seis hábitos.
-    if (getDailyCount(uid, localDateKey(cursor)) < DAILY_HABITS.length) {
+    // mientras hoy no se hayan completado los siete hábitos.
+    if (getDailyCount(uid, localDateKey(cursor)) < getHabitsForDate(localDateKey(cursor)).length) {
         cursor.setDate(cursor.getDate() - 1);
     }
 
     let streak = 0;
 
-    while (getDailyCount(uid, localDateKey(cursor)) === DAILY_HABITS.length) {
+    while (getDailyCount(uid, localDateKey(cursor)) === getHabitsForDate(localDateKey(cursor)).length) {
         streak += 1;
         cursor.setDate(cursor.getDate() - 1);
     }
@@ -744,7 +756,10 @@ function renderHistory() {
     const monthCompleted = monthDateKeys.reduce((total, key) =>
         total + getDailyCount(uid, key), 0
     );
-    const monthPossible = daysToCount * DAILY_HABITS.length;
+    const monthPossible = monthDateKeys.reduce(
+        (total, key) => total + getHabitsForDate(key).length,
+        0
+    );
     const monthPercent = monthPossible
         ? Math.round(monthCompleted / monthPossible * 100)
         : 0;
@@ -778,7 +793,8 @@ function renderHistory() {
         const isFuture = key > todayKey;
         const beforeLaunch = key < APP_START_DATE;
         const count = (isFuture || beforeLaunch) ? 0 : getDailyCount(uid, key);
-        const percent = Math.round(count / DAILY_HABITS.length * 100);
+        const habitsForDay = getHabitsForDate(key);
+        const percent = Math.round(count / habitsForDay.length * 100);
         const button = document.createElement("button");
 
         button.type = "button";
@@ -786,7 +802,7 @@ function renderHistory() {
         button.dataset.historyDate = key;
         button.disabled = isFuture || beforeLaunch;
         button.classList.toggle("has-progress", count > 0);
-        button.classList.toggle("is-complete", count === DAILY_HABITS.length);
+        button.classList.toggle("is-complete", count === habitsForDay.length);
         button.classList.toggle("is-selected", key === selectedHistoryDate);
         button.classList.toggle("is-today", key === todayKey);
         button.innerHTML = `<span class="calendar-number">${day}</span><span class="calendar-percent">${isFuture ? "" : `${percent}%`}</span>`;
@@ -818,11 +834,11 @@ function renderSelectedHistoryDay(uid) {
         });
 
     document.getElementById("historySelectedProgress").textContent =
-        isFuture ? "Día futuro" : `${count} de 6 hábitos completados`;
+        isFuture ? "Día futuro" : `${count} de ${getHabitsForDate(key).length} hábitos completados`;
 
     dailyList.innerHTML = "";
 
-    DAILY_HABITS.forEach(habit => {
+    getHabitsForDate(key).forEach(habit => {
         const record = records.find(item =>
             item.kind === "daily" && item.habit === habit
         );
@@ -834,7 +850,7 @@ function renderSelectedHistoryDay(uid) {
             extra = ` · ${checks}/4 prácticas`;
         }
 
-        if ((habit === "reading" || habit === "typing" || habit === "deadHang") && record) {
+        if ((habit === "reading" || habit === "typing" || habit === "deadHang" || habit === "deadHangAccumulated") && record) {
             const seconds = Number(record.elapsedSeconds) || 0;
             if (seconds > 0) extra = ` · ${Math.floor(seconds / 60)} min`;
         }
@@ -867,7 +883,10 @@ function renderSelectedHistoryDay(uid) {
     const weekCompleted = validWeekKeys.reduce((total, dayKey) =>
         total + getDailyCount(uid, dayKey), 0
     );
-    const weekPossible = validWeekKeys.length * DAILY_HABITS.length;
+    const weekPossible = validWeekKeys.reduce(
+        (total, dayKey) => total + getHabitsForDate(dayKey).length,
+        0
+    );
     const weekPercent = weekPossible
         ? Math.round(weekCompleted / weekPossible * 100)
         : 0;
